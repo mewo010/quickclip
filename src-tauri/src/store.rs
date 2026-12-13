@@ -25,7 +25,8 @@ pub fn load(app: &AppHandle) -> Settings {
 pub fn save(app: &AppHandle, settings: &Settings) -> Result<(), String> {
     let path = settings_file(app);
     if let Some(dir) = path.parent() {
-        fs::create_dir_all(dir).map_err(|error| format!("Cannot make {}: {error}", dir.display()))?;
+        fs::create_dir_all(dir)
+            .map_err(|error| format!("Cannot make {}: {error}", dir.display()))?;
     }
     let text = serde_json::to_string_pretty(settings)
         .map_err(|error| format!("Cannot write settings: {error}"))?;
