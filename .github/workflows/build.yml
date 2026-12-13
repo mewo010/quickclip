@@ -40,6 +40,9 @@ jobs:
             npm install
           }
 
+      - name: Build frontend
+        run: npm run build
+
       - name: Check Rust format
         shell: bash
         run: |
