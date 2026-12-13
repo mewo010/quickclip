@@ -1,0 +1,90 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend packages
+        shell: pwsh
+        run: |
+          if (Test-Path package-lock.json) {
+            npm ci
+          } else {
+            npm install
+          }
+
+      - name: Check Rust format
+        shell: bash
+        run: |
+          cargo fmt --manifest-path core/Cargo.toml --check
+          cargo fmt --manifest-path src-tauri/Cargo.toml --check
+
+      - name: Test pure logic
+        shell: bash
+        run: |
+          cargo test --manifest-path core/Cargo.toml --lib
+          cargo test --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Build the app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tauriScript: npx tauri
+          args: --bundles nsis
+          tagName: v__VERSION__
+          releaseName: QuickClip v__VERSION__
+          releaseBody: |
+            QuickClip for Windows 11 (64-bit).
+
+            Download `QuickClip_0.1.0_x64-setup.exe`, run it, and if Windows SmartScreen appears choose "More info" then "Run anyway". The app is not signed.
+
+            Turn on Game Bar background recording first: Windows Settings > Gaming > Captures > "Record in the background while I'm playing a game", and "Record the last" 30 seconds.
+
+            Press Ctrl+Alt+C to clip the last 30 seconds. The file stays in Videos\Captures. "Save to PC" copies it to Videos\QuickClip. "Upload and copy link" puts the file on catbox.moe and copies a public link.
+          releaseDraft: false
+          prerelease: false
+
+      - name: Upload portable exe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quickclip-portable-exe
+          path: src-tauri/target/release/quickclip.exe
+          if-no-files-found: warn
+
+      - name: Upload NSIS setup
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quickclip-nsis-setup
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: warn
