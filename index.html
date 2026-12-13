@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickClip</title>
+    <link rel="stylesheet" href="./main.css" />
+  </head>
+  <body>
+    <main id="view-main">
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <h1>QuickClip</h1>
+        </div>
+        <span id="status" class="pill">Ready</span>
+      </header>
+
+      <section id="idle" class="panel pad">
+        <h2>No clip yet</h2>
+        <p class="muted">
+          Press <kbd id="idle-hotkey">Ctrl+Alt+C</kbd> while you play. QuickClip asks Windows Game
+          Bar for the last 30 seconds.
+        </p>
+        <div class="row">
+          <button id="idle-folder" class="btn ghost" type="button">Open clips folder</button>
+          <button id="idle-settings" class="btn ghost" type="button">Settings</button>
+        </div>
+        <p id="idle-warn" class="warn" hidden></p>
+      </section>
+
+      <section id="clip" class="panel pad" hidden>
+        <h2 id="clip-title">New clip</h2>
+        <video id="video" controls playsinline preload="metadata"></video>
+        <dl class="meta">
+          <div><dt>File</dt><dd id="meta-name">–</dd></div>
+          <div><dt>Size</dt><dd id="meta-size">–</dd></div>
+          <div><dt>Length</dt><dd id="meta-length">–</dd></div>
+        </dl>
+        <div class="row wrap">
+          <button id="save" class="btn primary" type="button">Save to PC</button>
+          <button id="upload" class="btn" type="button">Upload and copy link</button>
+          <button id="delete" class="btn danger" type="button">Delete</button>
+          <button id="close" class="btn ghost" type="button">Close</button>
+        </div>
+        <div id="progress" class="progress" hidden>
+          <div class="bar"><div id="progress-bar"></div></div>
+          <span id="progress-text">Uploading…</span>
+        </div>
+        <div id="link-row" class="linkrow" hidden>
+          <input id="link" readonly aria-label="Clip link" />
+          <button id="copy-again" class="btn ghost" type="button">Copy again</button>
+        </div>
+        <p id="saved" class="ok" hidden></p>
+        <p id="error" class="error" hidden></p>
+      </section>
+    </main>
+
+    <main id="view-settings" hidden>
+      <header class="top">
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <h1>Settings</h1>
+        </div>
+        <button id="settings-close" class="btn ghost" type="button">Close</button>
+      </header>
+
+      <section class="panel pad">
+        <label class="field">
+          <span>Hotkey</span>
+          <input id="hotkey" spellcheck="false" autocomplete="off" placeholder="Ctrl+Alt+C" />
+          <small class="muted">For example Ctrl+Alt+C or Ctrl+Shift+F9.</small>
+        </label>
+        <p class="note">
+          Clip length comes from Game Bar. The Windows default is 30 seconds. Change it in Game Bar
+          if you want more.
+        </p>
+        <label class="field">
+          <span>Save folder</span>
+          <div class="row">
+            <input id="save-dir" readonly placeholder="Videos\QuickClip (default)" />
+            <button id="browse" class="btn ghost" type="button">Browse</button>
+          </div>
+        </label>
+        <label class="check">
+          <input id="keep-original" type="checkbox" />
+          <span>Keep the original file in Videos\Captures</span>
+        </label>
+        <label class="check">
+          <input id="start-windows" type="checkbox" />
+          <span>Start QuickClip with Windows</span>
+        </label>
+        <div class="row">
+          <button id="save-settings" class="btn primary" type="button">Save</button>
+        </div>
+        <p id="settings-msg" class="ok" hidden></p>
+        <p id="settings-error" class="error" hidden></p>
+      </section>
+
+      <section class="panel pad">
+        <h2>Game Bar check</h2>
+        <p id="gamebar-status" class="muted">Checking…</p>
+        <button id="check-gamebar" class="btn ghost" type="button">Check again</button>
+      </section>
+
+      <section class="panel pad">
+        <h2>Turn on Game Bar background recording</h2>
+        <ol class="steps">
+          <li>Open Windows Settings.</li>
+          <li>Go to Gaming, then Captures.</li>
+          <li>Turn on "Record in the background while I'm playing a game".</li>
+          <li>Set "Record the last" to 30 seconds (or 60, 90, 120).</li>
+        </ol>
+        <p class="muted">QuickClip does not record by itself. It asks Game Bar to save the clip.</p>
+      </section>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
