@@ -16,7 +16,10 @@ pub fn clip_file_name(
 
 /// Keep the extension simple and lower case. Fall back to `mp4`.
 pub fn clean_extension(extension: &str) -> String {
-    let ext = extension.trim().trim_start_matches('.').to_ascii_lowercase();
+    let ext = extension
+        .trim()
+        .trim_start_matches('.')
+        .to_ascii_lowercase();
     let ok = !ext.is_empty() && ext.len() <= 5 && ext.chars().all(|c| c.is_ascii_alphanumeric());
     if ok {
         ext

@@ -247,7 +247,8 @@ fn delete_clip(state: State<'_, AppState>, path: String) -> Result<(), String> {
         return Err(String::from("This is not a clip file."));
     }
     if target.exists() {
-        std::fs::remove_file(&target).map_err(|error| format!("Cannot delete the clip: {error}"))?;
+        std::fs::remove_file(&target)
+            .map_err(|error| format!("Cannot delete the clip: {error}"))?;
     }
     if let Ok(mut last) = state.last_clip.lock() {
         *last = None;
