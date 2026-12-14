@@ -59,19 +59,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          cargo test --manifest-path src-tauri/Cargo.toml --lib 2>&1 | tail -60 | tee ci-test-error.txt
-
-      - name: Save test output
-        if: failure()
-        shell: bash
-        run: |
-          if [ -f ci-test-error.txt ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add ci-test-error.txt
-            git commit -m "Record the app test output"
-            git push
-          fi
+          cargo test --manifest-path src-tauri/Cargo.toml --lib 2>&1 | grep -v -E "^(\s+Compiling|\s+Checking)" | tail -60
 
       - name: Build the app
         uses: tauri-apps/tauri-action@v0
